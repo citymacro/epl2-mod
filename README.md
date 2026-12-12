@@ -6,6 +6,8 @@ Unofficial firmware modifications for the Olympus PEN E-PL2 running stock firmwa
 
 **v0.1.0-beta.2** · [中英更新说明 / Release notes](CHANGELOG.md) · [下载补丁 / Download the patch](https://github.com/enzokin1717/epl2-mod/releases/download/v0.1.0-beta.2/epl2-mod-v0.1.0-beta.2.zip)
 
+[中文刷机教程](#用-sd-卡刷机) · [English installation guide](#install-from-an-sd-card)
+
 ## 峰值对焦 · Focus peaking
 
 转动对焦环时，峰值线会标出画面里的清晰边缘。普通取景和放大取景都可使用。在自定义菜单 A 的「峰值对焦」中选强、标准、弱或关闭，再到下一行「峰值颜色」选红、黄、白或蓝。半按快门隐藏峰值，松开后随新画面恢复。
@@ -14,20 +16,21 @@ Unofficial firmware modifications for the Olympus PEN E-PL2 running stock firmwa
 
 动图是开发期间的机背实拍，展示红色峰值如何跟随瓶口和桌沿。Beta 2 已在一台 E-PL2 上试用。普通和放大取景的重绘等待均设为 33 ms，两种模式的实际峰值帧率仍待测定。
 
-## 在电脑上生成测试版
+## 用 SD 卡刷机
 
-下载本仓库的 ZIP 并解压。在解压目录打开终端，自备未修改的 Olympus E-PL2 1.4 固件，用 Python 3 运行：
+以下步骤已在一台 **Olympus PEN E-PL2** 上实测。先充满电池，备份卡上的照片，准备一张这台相机能正常读写的 SD 卡。写入固件时断电可能导致机身无法启动，目前没有经过本项目验证的故障恢复办法。
 
-```sh
-python3 apply_patch.py /path/to/OLY_E_081_1402_0000_0000.BIN E0819999.BIN
-```
+1. **准备文件。** 在电脑上解压本页顶部的 Beta 2 补丁 ZIP，将自备的 E-PL2 原厂 1.4 文件 `OLY_E_081_1402_0000_0000.BIN` 放到与 `apply_patch.py` 同一目录。[OM SYSTEM 原厂版本记录](https://support.jp.omsystem.com/en/support/imsg/digicamera/download/software/firm/pen/epl2.html)
+2. **生成更新文件。** 在这个目录打开终端，用 Python 3 运行下面的命令。如果目录里已经有旧的 `E0819999.BIN`，先把旧文件移走。工具会校验原厂文件和补丁，再打印生成文件的 SHA-256。复制上卡前，核对下表中的完整数值。[SHA-256](#sha-256)
 
-在电脑本地磁盘运行，第二个参数填写尚不存在的输出文件。工具核对原厂文件及两段补丁的 SHA-256，然后生成可供 E-PL2 卡更新流程使用的文件。卡内目标路径为 `DCOLYMP/E0819999.BIN`。此命令仅生成文件，运行它不会给机身刷写固件。安装属于实验性固件写入，电源中断可能导致相机无法启动，项目尚无经验证的故障恢复流程。请只在熟悉这台机身卡更新流程后再安装。测试版开机后可能在卡上留下编号为 `EPnnnnnn.BIN` 的诊断文件。
+   ```sh
+   python3 apply_patch.py OLY_E_081_1402_0000_0000.BIN E0819999.BIN
+   ```
 
-| 文件 | SHA-256 |
-| --- | --- |
-| 原厂输入，49,610,816 字节 | `dec239b7b882ae77ecaf1efe71f67223aaf9bfeba45671bfa4ca5bae4bc25470` |
-| Beta 2 输出 / Generated firmware | `492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2` |
+3. **复制到 SD 卡。** 在卡的根目录打开或新建 `DCOLYMP` 文件夹，与存照片的 `DCIM` 同级。把生成的文件复制进去，最终路径应为 **`DCOLYMP/E0819999.BIN`**。`DCOLYMP` 里只放这一份固件。若有上一版同名文件，直接替换，保留卡上的照片和 `EPnnnnnn.BIN` 诊断日志。复制完成后，在电脑上安全推出 SD 卡。
+4. **按住 OK 开机。** 在相机关机时插入 SD 卡并关好仓盖。先按住机背方向键中央的 **OK**，再按机顶 **ON/OFF** 开机，开机后松开 **OK**。
+5. **看机身正面的小橙灯。** **橙灯常亮表示正在写入。** 即使屏幕是黑的，也请保持供电、仓盖关闭，让卡留在机内。**等同一盏橙灯从常亮转为闪烁，才表示刷写完成。** 此时按 **ON/OFF** 关机，等机身完全关闭后再开仓取卡。
+6. **正常开机检查。** 换回拍摄卡，或在电脑上移走更新卡里的 `DCOLYMP/E0819999.BIN`，安全推出后装回。直接按 **ON/OFF** 开机。进入自定义菜单 A，找到「峰值对焦」和「峰值颜色」。可选「弱」和「黄」，切到 MF，对准书脊或文字转动对焦环，检查黄色轮廓是否跟随焦点变化。
 
 ## English
 
@@ -35,7 +38,28 @@ In Custom Menu A, choose High, Standard, Low or Off under Focus Peaking (峰值�
 
 Beta 2 has been tried on one E-PL2 body. Both views use a 33 ms redraw cooldown. Their actual peaking frame rates still need to be measured.
 
-Extract the ZIP and run the Python 3 command above on a local disk with your own stock update file. Use a new output filename. The tool verifies the input and both patches, then writes the update on your computer. The camera's SD update path is `DCOLYMP/E0819999.BIN`. Installing experimental firmware carries a risk of rendering the camera unusable. Recovery after a failed update has not been demonstrated.
+## Install from an SD card
+
+These steps were tested on one **Olympus PEN E-PL2**. Fully charge the battery, back up your photos, and use an SD card the camera can already read and write. Losing power during the update can leave the camera unable to start. This project has no verified recovery procedure for a failed flash.
+
+1. **Prepare the files.** Extract the Beta 2 patch ZIP linked at the top of this page onto your computer. Place your own unmodified E-PL2 1.4 firmware file, `OLY_E_081_1402_0000_0000.BIN`, in the same folder as `apply_patch.py`. [OM SYSTEM firmware version history](https://support.jp.omsystem.com/en/support/imsg/digicamera/download/software/firm/pen/epl2.html)
+2. **Generate the update.** Open a terminal in that folder. If it already contains an older `E0819999.BIN`, move that file aside. Run the Python 3 command below. It verifies the stock file and both patches, then prints the SHA-256 of the generated file. Check the full value before copying it to the card. [SHA-256 checksums](#sha-256)
+
+   ```sh
+   python3 apply_patch.py OLY_E_081_1402_0000_0000.BIN E0819999.BIN
+   ```
+
+3. **Copy the file to the SD card.** At the top level of the card, alongside the `DCIM` photo folder, open or create a folder named `DCOLYMP`. Copy the generated file into it. The final path must be **`DCOLYMP/E0819999.BIN`**. Keep just this one firmware file in `DCOLYMP`, replacing an older one of the same name if present. Keep your photos and any existing `EPnnnnnn.BIN` diagnostic logs. When the copy finishes, eject the card from the computer.
+4. **Hold OK while powering on.** With the camera off, insert the card and close the compartment cover. Hold **OK** in the center of the rear arrow pad, then press the **ON/OFF** button on top of the camera. Release **OK** after powering on.
+5. **Watch the small orange lamp on the front of the camera.** **Steady orange means the firmware is being written.** The screen may stay black. Keep the camera powered, the cover closed, and the card in place. **When that same lamp changes from steady to blinking, the update is complete.** Press **ON/OFF** to switch off. Wait until the camera has fully powered down before opening the cover and removing the card.
+6. **Check the installation.** Use your shooting card, or remove `DCOLYMP/E0819999.BIN` from the update card on your computer, eject it, and put it back in the camera. Power on normally with **ON/OFF**. In Custom Menu A, look for Focus Peaking (峰值对焦) and Peaking Color (峰值颜色). Try Low and Yellow, switch to MF, and turn the focus ring while aiming at a book spine or printed text. The yellow outlines should follow the edges that come into focus.
+
+## SHA-256
+
+| 文件 / File | SHA-256 |
+| --- | --- |
+| 原厂 1.4 输入 / Stock 1.4 input (49,610,816 bytes) | `dec239b7b882ae77ecaf1efe71f67223aaf9bfeba45671bfa4ca5bae4bc25470` |
+| Beta 2 生成文件 / Generated `E0819999.BIN` | `492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2` |
 
 ## 源码与验证 · Source and verification
 
@@ -59,8 +83,8 @@ Use the actual numbered filename from your card. In `rate_window`, `view` identi
 
 由 [enzokin1717](https://github.com/enzokin1717) 发起 E-PL2 适配，完成交互设计和真机迭代测试。Codex 辅助实现与验证。本项目与 Olympus / OM Digital Solutions 无隶属关系。
 
-- [Ilia / pen-ep-mods](https://github.com/Ilia/pen-ep-mods/tree/fc8866165608d5354dc94c21ee8bd0dc136c008c) 提供了 E-P1 峰值研究、菜单扩展方法和跨机型记录。
-- [leanderkuehnel0 / fovea](https://github.com/leanderkuehnel0/fovea/tree/2d9d3b8d4fd546c3c915739330a2d9ac0860a9ba) 的 E-PL3 实现用于对照取景帧与峰值图层的更新时机。
+- [Ilia / pen-ep-mods](https://github.com/Ilia/pen-ep-mods/tree/fc8866165608d5354dc94c21ee8bd0dc136c008c) 提供了 E-P1 峰值研究、菜单扩展方法和跨机型记录。[E-P1 卡刷说明 / Quick start](https://github.com/Ilia/pen-ep-mods/blob/fc8866165608d5354dc94c21ee8bd0dc136c008c/README.md#quick-start)
+- [leanderkuehnel0 / fovea](https://github.com/leanderkuehnel0/fovea/tree/2d9d3b8d4fd546c3c915739330a2d9ac0860a9ba) 的 E-PL3 实现用于对照取景帧与峰值图层的更新时机。[E-PL3 卡刷说明 / SD installation guide](https://github.com/leanderkuehnel0/fovea/blob/2d9d3b8d4fd546c3c915739330a2d9ac0860a9ba/README.md#4-flash-it-from-the-sd-card)
 - [cfu288 / om-emu](https://github.com/cfu288/om-emu/tree/291b4ab96180655dbcd89f1fb5f1491a1bc18c8e) 的 MN10300 模拟器用于回放 E-PL2 绘图与输入逻辑。
 
 ## 许可 · License
