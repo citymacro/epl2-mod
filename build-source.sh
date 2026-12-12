@@ -13,4 +13,5 @@ python3 "$repo_dir/src/build-peaking-menu.py" "$2" "$stage_dir/base.bin" "$3" \
     --super-test --both-layouts --trace-sampling --ram-frame-source --state-log \
     --preview-offset80 --display-power-guard --responsive-field --aspect-banks \
     --cached-filter-rows --camera-field --short-runs --yc422-luma --follow-field \
-    --rolling-filter --chinese-label --smooth-refresh --usability --interaction-fix --menu-fit
+    --rolling-filter --chinese-label --smooth-refresh --usability --interaction-fix --menu-fit \
+    --compact-label --peaking-colors --refresh-ms 33 --indexed-ink --rate-log

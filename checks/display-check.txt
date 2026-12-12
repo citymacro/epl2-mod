@@ -1,33 +1,31 @@
 Fast filter: 48 independent five-tap oracle rows, all thresholds, flat extremes and output guards passed
 Neighbour assembly: 256 exhaustive masks + 44 random rows; independent oracle, inputs and output guards passed
+Four VF-3 colours: dual bank publication, S1 hide, fresh recovery, ownership guard passed
 OEM display stop/start ordering passed; 6 inactive calls made zero VSC accesses; fresh restore and S1 hide passed
 Native dispatcher: BOTH layout tables reach normal and zoom peaking callbacks
 Menu sensitivity instruction replay (HIGH/NORMAL/LOW/OFF): [ 15, 0, 0, 0 ]
 Diagnostic witness and contrast-3 threshold behavior passed; unknown bank causes no image reads
-Dense weak-texture rectangle extent {"w":720,"maxW":0,"maxH":0,"rectangles":0,"instructions":980668}
+Dense weak-texture rectangle extent {"w":720,"maxW":0,"maxH":0,"rectangles":0,"instructions":980989}
 Flat luma 0/11/128/255 rejected on 720x480
 Logged 720x480 identity geometry: all six horizontal bands aligned, right-side vertical edge remains aligned 1.5
-Dense weak-texture rectangle extent {"w":640,"maxW":0,"maxH":0,"rectangles":0,"instructions":979938}
+Dense weak-texture rectangle extent {"w":640,"maxW":0,"maxH":0,"rectangles":0,"instructions":980259}
 Flat luma 0/11/128/255 rejected on 640x480
 Logged 640x480 identity geometry: all six horizontal bands aligned, right-side vertical edge remains aligned 1.5
-Full 19200-byte snapshot verified {"width":720,"copyToDrawInstructions":107406,"totalInstructions":2187841}
-Full 19200-byte snapshot verified {"width":640,"copyToDrawInstructions":106685,"totalInstructions":2164296}
+Full 19200-byte snapshot verified {"width":720,"copyToDrawInstructions":107703,"totalInstructions":2189704}
+Full 19200-byte snapshot verified {"width":640,"copyToDrawInstructions":106982,"totalInstructions":2166159}
 YYCbCr: chroma-only fields rejected at 720/640; four aspect borders remain clear inside while real luma edges are detected
 Latest completion retry: lower counter accepted, in-flight and second-overwrite discarded; bounded two attempts, clean display
-Dense texture stress {"mode":"rear","fixture":"dense-noise","maxHeight":25,"rectangles":384,"instructions":2636789,"bottom":464,"allocations":2}
-Dense texture stress {"mode":"vf3","fixture":"dense-noise","maxHeight":24,"rectangles":384,"instructions":2630334,"bottom":464,"allocations":2}
-Dense texture stress {"mode":"rear","fixture":"native720-dense-noise","maxHeight":24,"rectangles":384,"instructions":2633038,"bottom":460,"allocations":2}
-Dense texture stress {"mode":"vf3","fixture":"native640-dense-noise","maxHeight":24,"rectangles":384,"instructions":2630334,"bottom":464,"allocations":2}
-Zoom transition 1 first-layout instructions 108
-Zoom transition 0 first-layout instructions 112
+Zoom transition 1 first-layout instructions 124
+Zoom transition 0 first-layout instructions 128
 Zero MMIO readback fixture: native producer -> IRQ -> widget produces scene edges
 Camera-observed destination +80: native producer -> IRQ -> widget produces scene edges
 Sampling diagnostics: invalid bank, partial allocation, source change, no frame counter, busy frame, flat image and detected edges passed
 Visible log progress, wide success bar and stacked error blocks passed
 Chinese native glyph covered by verify-menu-glyph.mjs
 Native 999 label call frame passed; version 1.4 checked
+Four selected inks from GUI property through weak contours to both palette banks on LCD and VF-3 passed
 Image: candidate.sim-image
-SHA-256: f9551c381777f4f6523b9aad58536f416b4da33f7ff24cad8595c60289177789 (peaking candidate)
+SHA-256: 492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2 (peaking candidate)
 
 [1] VF-3 Panel & LV Resolution (0x6ef3ba86 / 0x6f41af58 -> 0x6f4ce350):
   Rear LCD: 640x436 (idx=1), stride=3840 B

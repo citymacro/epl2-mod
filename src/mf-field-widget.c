@@ -3,6 +3,9 @@
  * [Y0,Y1,Cb,Cr] format rather than the historical interleaved assumption. */
 #include <stdint.h>
 #include "mf-preview-luma.h"
+#ifdef RATE_LOG
+#include "mf-rate-log.h"
+#endif
 
 #ifdef RESPONSIVE_FIELD
 enum { analysis_scale = 2 };
@@ -18,6 +21,19 @@ extern void e081_field_rectangle(uint16_t *bounds);
  * byte, never the PRM service. The byte starts at zero in the loaded image. */
 extern unsigned e081_peaking_setting(void);
 static volatile uint8_t *const peaking_setting = (volatile uint8_t *)0xaf09b4f0;
+#ifdef PEAKING_COLORS
+extern unsigned e081_peaking_color(void);
+static volatile uint8_t *const peaking_color = (volatile uint8_t *)0xaf09b4f1;
+#ifdef INDEXED_INK
+/* Native 7:6:6 quantization of the four ROM colours (6ef3cb18..84). */
+static const uint32_t indexed_inks[] = {0x0ffc544c,0x0f9400e0,0x0f8080fe,0x0f68fc1c};
+#else
+static volatile uint32_t *const owned_ink = (volatile uint32_t *)0xaf09b4cc;
+/* VSC palette word: opacity, Cr, Cb, Y. Index zero matches the factory
+ * witness entry, including its exact chroma. */
+static const uint32_t contour_inks[] = {0x0ffc544c, 0x0f9500e2, 0x0f8080ff, 0x0f6bff1d};
+#endif
+#endif
 #define THRESHOLD_PARAMETER , unsigned threshold
 #define THRESHOLD_ARGUMENT , threshold
 #else
@@ -147,16 +163,54 @@ __attribute__((section(".visibility"))) void e081_publish_ink(unsigned gui)
     if (*peaking_setting == 3) mode = 0;
 #endif
     if (!mode) ++overlay->paused;
+#ifdef INDEXED_INK
+    unsigned fresh = mode && overlay->mode == mode && overlay->drawn == overlay->paused;
+    if (fresh && !gui) return;
+#ifdef RATE_LOG
+    uint32_t serial = rate_state->serial;
+    if (fresh && (serial & 1) && rate_state->submitted_serial != serial) {
+        rate_state->submitted_serial = serial;
+        ++rate_state->submissions;
+    }
+#endif
+    /* The native writer loads banks 3 and 4 from independent RAM shadows
+     * (6ef33048..62). Either can hold another palette. Use each source's
+     * red marker and native packed words, even on write-only MMIO readback. */
+    const volatile uint32_t *const source = (const volatile uint32_t *)(0x6041a360+109*4);
+    unsigned selected = *peaking_color & 3u;
+    for (unsigned bank=0; bank<2; ++bank) {
+        const volatile uint32_t *native = source+bank*256;
+        if ((native[0] & 0x0ffcfcfe) != indexed_inks[0]) continue;
+        for (unsigned i=0; i<4; ++i) {
+            uint32_t word = native[i];
+            if ((word & 0x0ffcfcfe) != indexed_inks[i]) continue;
+            if (!fresh || i != selected) word &= ~0x0f000000u;
+            ink[128*bank+i] = word;
+        }
+    }
+#else
     uint32_t a = ink[0], b = ink[128];
     const uint32_t clear = 0x00fc544c, red = 0x0ffc544c;
+#ifdef PEAKING_COLORS
+    if (a != b || (a != clear && a != red && (!*owned_ink || a != *owned_ink))) return;
+#else
     if (a != b || (a != clear && a != red)) return;
+#endif
     if (!mode || overlay->mode != mode || overlay->drawn != overlay->paused)
         a = clear;
     else if (gui)
+#ifdef PEAKING_COLORS
+        a = contour_inks[*peaking_color & 3u];
+#else
         a = red;
+#endif
     else return;
+#ifdef PEAKING_COLORS
+    *owned_ink = a;
+#endif
     ink[0] = a;
     ink[128] = a;
+#endif
 }
 #endif
 
@@ -648,6 +702,13 @@ void e081_field_widget(const uint8_t *entry_preview)
         ++overlay->paused;
     }
     if (setting == 3) return;
+#ifdef PEAKING_COLORS
+    unsigned color = e081_peaking_color();
+    if (*peaking_color != color) {
+        *peaking_color = color;
+        ++overlay->paused;
+    }
+#endif
 #endif
 #ifdef FRESH_RELEASE
     uint32_t generation = overlay->paused;
@@ -775,6 +836,15 @@ void e081_field_widget(const uint8_t *entry_preview)
                     unsigned diagnostic=e081_diag_begin(blocks,preview,before,canvas_width());
 #endif
                     stage = draw_field(blocks PANEL_ARGUMENT DIAG_ARGUMENT) ? 8 : 7;
+#ifdef RATE_LOG
+                    if (stage == 8 && (rate_state->bank != src || rate_state->version != before)) {
+                        rate_state->bank = src;
+                        rate_state->version = before;
+                        rate_state->serial = (rate_state->serial + 2u) | 1u;
+                    } else if (stage == 7) {
+                        rate_state->serial &= ~1u;
+                    }
+#endif
 #ifdef PIXEL_LOG
                     if(diagnostic) e081_diag_end();
 #endif

@@ -1,44 +1,44 @@
-[
-  {
-    "block": 1,
-    "type": "OE",
-    "checksum_ok": true,
-    "unchanged_from_stock": false,
-    "sha256": "80569b62e2396ea4b6aa45aebd7f155fbbe88bed06be863fa7f20710ad70aff3"
-  },
-  {
-    "block": 2,
-    "type": "OE",
-    "checksum_ok": true,
-    "unchanged_from_stock": true,
-    "sha256": "2a1dc75a6086fd290b30e8a07d00cc56f8659de24ebe722f4b1edca5cf86ca59"
-  },
-  {
-    "block": 3,
-    "type": "OE",
-    "checksum_ok": true,
-    "unchanged_from_stock": true,
-    "sha256": "d7f5ddddd7917bce53859720088a2e4436d54ac3a4d7be773afb67b6093b1608"
-  },
-  {
-    "block": 4,
-    "type": "OE",
-    "checksum_ok": true,
-    "unchanged_from_stock": true,
-    "sha256": "b854a70e05359f383ae1781115d6284128c5c6a30b017520b723c175970bc621"
-  },
-  {
-    "block": 5,
-    "type": "OE",
-    "checksum_ok": true,
-    "unchanged_from_stock": true,
-    "sha256": "0a94fe99cd6c3b2206e57da07dfb7f5da672deb725987fca4d0371c177548adf"
-  },
-  {
-    "block": 6,
-    "type": "OM",
-    "checksum_ok": true,
-    "unchanged_from_stock": true,
-    "sha256": "57bfaf1835f2773dd5bb9e9b59d8fdf5eb5e93716937945200102ae662efceb3"
-  }
-]
+{
+  "candidate_sha256": "492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2",
+  "stock_sha256": "dec239b7b882ae77ecaf1efe71f67223aaf9bfeba45671bfa4ca5bae4bc25470",
+  "previous_sha256": "4da43130d1973ba4ba531e59efc0eee0bec73969034db677cef72d0c9bbaf01d",
+  "reproducible": true,
+  "blocks": [
+    {
+      "block": 1,
+      "checksum_ok": true,
+      "unchanged_from_stock": false,
+      "sha256": "5f46956a2b7972eddad9701dedb17b984e3e6769383855c0b27847a43c5fe783"
+    },
+    {
+      "block": 2,
+      "checksum_ok": true,
+      "unchanged_from_stock": true,
+      "sha256": "15a2c1771afa14f63f4b3d7b87ebfc67a51abdbce6dd89ccddb15fcb88bfc7c0"
+    },
+    {
+      "block": 3,
+      "checksum_ok": true,
+      "unchanged_from_stock": true,
+      "sha256": "a57409b70d4737b03760b23b1d755c04ef44d1f15c6552e10ce25e7e1923daf2"
+    },
+    {
+      "block": 4,
+      "checksum_ok": true,
+      "unchanged_from_stock": true,
+      "sha256": "08fbb64a199769dd4a558ee4a099dece21e7d6ea925055b06310749b2a15a630"
+    },
+    {
+      "block": 5,
+      "checksum_ok": true,
+      "unchanged_from_stock": true,
+      "sha256": "d7993e0a92da51045e374145265f3167f1a3e260b199e17a555bbea6cabcdf2b"
+    },
+    {
+      "block": 6,
+      "checksum_ok": true,
+      "unchanged_from_stock": true,
+      "sha256": "e0842e925e389c1e0e46c55a99b078aff36954b630d7339926836c47170a4b5a"
+    }
+  ]
+}

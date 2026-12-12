@@ -2,15 +2,17 @@
 
 为 **Olympus PEN E-PL2** 开发和实测非官方固件改进。当前支持机身固件 1.4（E081 / 1402），首个功能是峰值对焦。
 
-Unofficial firmware modifications for the Olympus PEN E-PL2, starting with focus peaking.
+Unofficial firmware modifications for the Olympus PEN E-PL2 running stock firmware 1.4 (E081 / 1402), starting with focus peaking.
+
+**v0.1.0-beta.2** · [中英更新说明 / Release notes](CHANGELOG.md) · [下载补丁 / Download the patch](https://github.com/enzokin1717/epl2-mod/releases/download/v0.1.0-beta.2/epl2-mod-v0.1.0-beta.2.zip)
 
 ## 峰值对焦 · Focus peaking
 
-转动对焦环时，机背取景画面用红线标出清晰的边缘，方便判断焦点是否落在主体上。普通取景和放大取景都可使用，菜单可选强、标准、弱或关闭。
+转动对焦环时，峰值线会标出画面里的清晰边缘。普通取景和放大取景都可使用。在自定义菜单 A 的「峰值对焦」中选强、标准、弱或关闭，再到下一行「峰值颜色」选红、黄、白或蓝。半按快门隐藏峰值，松开后随新画面恢复。
 
 ![E-PL2 机背实拍，对焦时瓶口和桌面轮廓出现红线](demo/peaking.gif)
 
-动图截自开发期间的机背实拍。测试者确认红线随对焦变化，放大和退出正常。半按快门时隐藏峰值，松开后用新画面恢复。随附版本 `f9551c38` 进一步调整了中文菜单字号和居中，本次调整已通过模拟绘图验证，最终机背观感待确认。
+动图是开发期间的机背实拍，展示红色峰值如何跟随瓶口和桌沿。Beta 2 已在一台 E-PL2 上试用。普通和放大取景的重绘等待均设为 33 ms，两种模式的实际峰值帧率仍待测定。
 
 ## 在电脑上生成测试版
 
@@ -25,19 +27,33 @@ python3 apply_patch.py /path/to/OLY_E_081_1402_0000_0000.BIN E0819999.BIN
 | 文件 | SHA-256 |
 | --- | --- |
 | 原厂输入，49,610,816 字节 | `dec239b7b882ae77ecaf1efe71f67223aaf9bfeba45671bfa4ca5bae4bc25470` |
-| 输出，测试版 f9551c38 | `f9551c381777f4f6523b9aad58536f416b4da33f7ff24cad8595c60289177789` |
+| Beta 2 输出 / Generated firmware | `492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2` |
 
 ## English
 
-This unofficial patch adds red focus peaking to the Olympus PEN E-PL2 running stock firmware 1.4. Watch the bottle and the edge of the table in the rear-screen recording above. The peaking overlay follows focus in standard and magnified live view. The menu offers three strengths and an off setting. A shutter half-press hides the overlay. Releasing it restores peaking using a fresh frame.
+In Custom Menu A, choose High, Standard, Low or Off under Focus Peaking (峰值对焦). The next row, Peaking Color (峰值颜色), offers red, yellow, white or blue. The overlay follows focus in normal and magnified live view. A shutter half-press hides it. Releasing the shutter button restores it using a fresh frame. The recording above shows red peaking on the bottle and table edge during development.
 
-Run the Python command above from the extracted repository with your own stock update file. The tool checks the exact model-specific input and both patch files. It writes a new file on your computer. Installing experimental firmware carries a risk of rendering the camera unusable. Recovery after a failed update has not been demonstrated. The camera footage is from development. The final menu typography still awaits confirmation on hardware.
+Beta 2 has been tried on one E-PL2 body. Both views use a 33 ms redraw cooldown. Their actual peaking frame rates still need to be measured.
 
-## 源码与验证
+Extract the ZIP and run the Python 3 command above on a local disk with your own stock update file. Use a new output filename. The tool verifies the input and both patches, then writes the update on your computer. The camera's SD update path is `DCOLYMP/E0819999.BIN`. Installing experimental firmware carries a risk of rendering the camera unusable. Recovery after a failed update has not been demonstrated.
+
+## 源码与验证 · Source and verification
 
 `src/` 包含当前峰值绘图、预览帧选择、刷新、日志及菜单补丁源码。`patches/base.xor.z` 从原厂输入产生固定的前置开发版本。日常生成成品使用上面的 Python 命令，无需交叉编译器。
 
 要重新编译最终阶段，使用 Python 3、NumPy 和 MN10300 交叉工具链（本次使用 GCC 16.2.0），运行 `sh build-source.sh STOCK.BIN /path/to/mn10300-elf-gcc new-build`。核对 `new-build/candidate.sim-image` 和上表的输出哈希。[构建清单与模拟检查记录](checks/)
+
+To rebuild the final stage from source, run the command above with Python 3, NumPy and an MN10300 cross-compiler (tested with GCC 16.2.0). Compare the SHA-256 of `new-build/candidate.sim-image` with the output hash above.
+
+读取卡上的峰值测量记录 / Decode a peaking-rate log from the card
+
+```sh
+python3 decode-state-log.py EP000001.BIN
+```
+
+将文件名换成卡上的实际编号。`rate_window.view` 标识普通或放大取景，`fresh_contour_hz` 是每秒生成新轮廓的次数，`dma11_new_contour_hz` 是显示层每秒提交新轮廓的次数。
+
+Use the actual numbered filename from your card. In `rate_window`, `view` identifies normal or magnified live view, `fresh_contour_hz` counts fresh contours generated per second, and `dma11_new_contour_hz` counts display-layer submissions carrying a new contour per second.
 
 ## 作者与参考
 
@@ -49,6 +65,6 @@ Run the Python command above from the extracted repository with your own stock u
 
 ## 许可 · License
 
-本项目的原创代码采用 [MIT 许可证](LICENSE)。引用项目的作者和许可证见 [notices](notices/)。真机演示影像由项目作者拍摄，保留其权利。菜单标签为使用 Hiragino Sans GB W3 渲染的固定四字位图。第三方字体及 Olympus 固件的权利归各自权利人。发布包提供差分补丁，使用者自行取得原厂固件。
+本项目的原创代码采用 [MIT 许可证](LICENSE)。引用项目的作者和许可证见 [notices](notices/)。真机演示影像由项目作者拍摄，保留其权利。中文菜单标签和颜色名称是使用 Hiragino Sans GB W3 渲染的固定位图。第三方字体及 Olympus 固件的权利归各自权利人。发布包提供差分补丁，使用者自行取得原厂固件。
 
 The MIT license covers this project’s original code. The author retains rights to the camera footage. Third-party software, fonts, and Olympus firmware retain their respective rights and notices.

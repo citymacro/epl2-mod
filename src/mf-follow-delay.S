@@ -1,9 +1,9 @@
-# Only the gated MF zoom detour reaches this notification with state == 1.
-# Preserve D0 and the OEM pending flag/timer callback; other modes stay 250 ms.
+# Choose the cooldown on the OEM status-notification path, including MF zoom.
+# Preserve D0 and the OEM pending flag/timer callback.
 .text
 .global follow_notification_delay
 follow_notification_delay:
-    .ifdef smooth_refresh
+    .ifdef active_refresh_ms
     # This splice is reached only with D0=1. A0 and A1 are replaced by
     # the original continuation; the helper preserves the callee-saved set.
     add -12,sp
@@ -15,11 +15,7 @@ follow_notification_delay:
     movbu (0xaf09b4f0),d0
     cmp 3,d0
     beq smooth_ready
-    .ifdef usability
-    mov 60,d1
-    .else
-    mov 100,d1
-    .endif
+    mov active_refresh_ms,d1
 smooth_ready:
     mov 1,d0
     .else

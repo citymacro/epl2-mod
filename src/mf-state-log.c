@@ -1,5 +1,9 @@
 /* Bounded GUI-task diagnostics. No file I/O from IMG hooks or interrupts. */
 #include <stdint.h>
+#ifdef RATE_LOG
+#include "mf-rate-log.h"
+extern uint32_t e081_now_us(void);
+#endif
 extern uint8_t *e081_luma_alloc(void);
 extern void e081_luma_free(uint8_t *);
 extern unsigned e081_log_write(uint32_t *);
@@ -44,6 +48,9 @@ static void save_log(void)
     request[5]=(uintptr_t)b;
     request[6]=8; request[7]=4096;
     result=e081_log_write(request);
+#ifdef RATE_LOG
+    if (!result) state[13]=id+1;
+#endif
 done:
     e081_luma_free((uint8_t *)state[0]);
     state[0]=0;
@@ -72,13 +79,19 @@ volatile uint8_t *e081_log_buffer(unsigned create)
     return (volatile uint8_t *)((state[0]+511)&~511u);
 }
 
+#ifdef RATE_LOG
+static void capture_detail(volatile uint32_t *b, unsigned stage)
+{
+    unsigned tick=state[1]++;
+#else
 void e081_log_sample(unsigned stage)
 {
-    if (state[3]) return; /* one attempt per boot, including failures */
+    if (state[3]) return;
     if (state[2]==4) { save_log(); return; }
     if (!e081_log_buffer(1)) return;
     unsigned tick=state[1]++;
     volatile uint32_t *b=(volatile uint32_t *)((state[0]+511)&~511u);
+#endif
     unsigned count=state[2];
     volatile uint32_t *r=b+128+count*24;
     r[0]=tick; r[1]=stage; r[2]=READ(0x6041a0a0);
@@ -120,5 +133,81 @@ void e081_log_sample(unsigned stage)
     b[4]=count;
     if (count < 4) return;
     state[12]=0;
+#ifndef RATE_LOG
+    save_log();
+#endif
+}
+
+#ifdef RATE_LOG
+struct rate_window {
+    uint32_t magic, format, zoom, color, setting, epoch, start_us, elapsed_us;
+    uint32_t start_draws, start_submits, draws, submits, intervals, closed;
+    uint32_t stages[9];
+    uint32_t rectangle_samples, rectangle_index, index_mask, palette3, palette4;
+};
+
+void e081_log_sample(unsigned stage)
+{
+    if (state[3] && state[3]!=2) return;
+    volatile uint32_t *b=0;
+    volatile struct rate_window *w=0;
+    if (state[0]) {
+        b=(volatile uint32_t *)((state[0]+511)&~511u);
+        w=(volatile struct rate_window *)(b+352);
+        if (w->closed) { save_log(); return; }
+    }
+    unsigned zoom=*(volatile uint8_t *)0x603aa3c0 == 1;
+    unsigned bit=1u<<zoom;
+    if (rate_state->completed_modes & bit) {
+        if (state[0]) {
+            /* Returning to an already saved view discards the other view's
+             * interrupted window. Never mix time or counts across views. */
+            e081_luma_free((uint8_t *)state[0]);
+            state[0]=0; state[12]=0; state[2]=0;
+        }
+        return;
+    }
+    if (state[3]==2) { state[3]=0; state[2]=0; }
+    if (!state[0]) {
+        b=(volatile uint32_t *)e081_log_buffer(1);
+        if (!b) return;
+        w=(volatile struct rate_window *)(b+352);
+    }
+    uint32_t now=e081_now_us(), epoch=READ(0xaf18f4e4);
+    unsigned setting=*(volatile uint8_t *)0xaf09b4f0, color=*(volatile uint8_t *)0xaf09b4f1;
+    uint32_t draws=rate_state->serial >> 1, submits=rate_state->submissions;
+    if (!w->magic || w->zoom!=zoom || w->epoch!=epoch || w->color!=color || w->setting!=setting) {
+        w->magic=0x31535046; w->format=1; /* FPS1, at offset 1408 */
+        w->zoom=zoom; w->color=color; w->setting=setting; w->epoch=epoch;
+        w->start_us=now; w->start_draws=draws; w->start_submits=submits;
+        w->draws=w->submits=w->intervals=w->elapsed_us=0;
+        for (unsigned i=0;i<9;++i) w->stages[i]=0;
+        w->rectangle_samples=0; w->rectangle_index=0xffffffffu; w->index_mask=0;
+        state[1]=0; state[2]=0; state[12]=1;
+    } else {
+        /* Both counters and elapsed time exclude the baseline event. A stage
+         * 6 copy collision contributes time and an interval but no contour. */
+        w->elapsed_us=(now-w->start_us)&0x3fffffffu;
+        w->draws=(draws-w->start_draws)&0x7fffffffu;
+        w->submits=submits-w->start_submits;
+        ++w->intervals;
+        if (stage<9) ++w->stages[stage];
+    }
+    /* The native GUI wrapper stores its actual op and fill index here before
+     * dispatch (6f0a87f7..881c). Sample only after a nonempty contour. */
+    if (stage==8 && *(volatile uint16_t *)0x6045a3bc==12) {
+        unsigned index=*(volatile uint16_t *)0x6045a3de;
+        ++w->rectangle_samples;
+        w->rectangle_index=index;
+        if (index>=109 && index<=112) w->index_mask |= 1u<<(index-109);
+    }
+    if (state[2]<4) capture_detail(b,stage);
+    if (w->elapsed_us<3000000u) return;
+    w->palette3=READ(0x6041a360+(109+color)*4);
+    w->palette4=READ(0x6041a760+(109+color)*4);
+    w->closed=1;
+    rate_state->completed_modes |= bit;
+    state[12]=0;
     save_log();
 }
+#endif

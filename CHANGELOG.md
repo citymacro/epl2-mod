@@ -1,0 +1,25 @@
+# 更新记录 · Changelog
+
+## v0.1.0-beta.2 · 2026-12-12
+
+### 中文
+
+- **峰值颜色可以单独选了。** 在自定义菜单 A 里，先用「峰值对焦」选强、标准、弱或关闭，再在下一行「峰值颜色」选红、黄、白或蓝。修复了菜单记住新颜色、取景轮廓却一直显示红色的问题。
+- **普通和放大取景的重绘等待从 60 ms 缩短到 33 ms。** 两种模式的实际峰值帧率还需要真机计时，30 FPS 仍待验证。
+- **中文菜单标签更小，弹窗标题居中。** 列表中的「峰值对焦」和「峰值颜色」与同一行的设置值垂直对齐。
+- **可以分别测两种取景模式的刷新率。** 相机为每种模式记录一个至少 3 秒的采样窗口，每次开机最多写两份日志，保留卡上的旧日志。随附的 `decode-state-log.py` 可读取新轮廓生成速率和显示层提交速率。
+
+### English
+
+- **Choose the peaking color independently of strength.** In Custom Menu A, set Focus Peaking to High, Standard, Low or Off, then choose red, yellow, white or blue under Peaking Color. This fixes a bug where the menu remembered the new color but the live-view outlines stayed red.
+- **The redraw cooldown drops from 60 ms to 33 ms** in both normal and magnified live view. Actual peaking rates still need on-camera timing in each mode. A sustained 30 fps has yet to be verified.
+- **Chinese menu labels are smaller.** Both labels align vertically with the value on their row, and the smaller pop-up titles are centered.
+- **Measure normal and magnified live view separately.** The camera records one window of at least three seconds per mode, writing up to two new logs per boot and preserving existing logs. The included `decode-state-log.py` reports rates for fresh contours and display-layer submissions.
+
+### 获取补丁 · Get the patch
+
+下载并解压 `epl2-mod-v0.1.0-beta.2.zip`，用 Python 3 和自备的 Olympus E-PL2 原厂 1.4 固件生成更新文件。Extract the ZIP and use Python 3 with your own stock Olympus E-PL2 1.4 update file. [生成步骤与校验值 / Build instructions and checksums](https://github.com/enzokin1717/epl2-mod/blob/v0.1.0-beta.2/README.md)
+
+生成固件的 SHA-256 / Generated firmware SHA-256
+
+`492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2`

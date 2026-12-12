@@ -1,2 +1,4 @@
-Native menu canvas: label centred at stock y=16; both row/popup resources checked
-{"nativeMenuDraws":200,"callbackReturnZero":true,"dispatcherAdvances":true,"allocations":206,"frees":206,"allocationFailureDiagnosticStubbed":true,"fullQueueReturns":true,"commands":200,"bytesPerDraw":32,"maximumInstructions":1617,"glyphPixelsMatched":8600,"OEMLookupPassthrough":true,"hardwareRasterization":"not simulated"}
+Native menu canvas: list row centre and popup title anchors verified in both layouts
+Popup axes and left-aligned rows matched both stock layouts at three viewport scales and two origins.
+Two linked settings, preserved 344 OEM value records, four colours, popup and current value in both layouts passed
+{"nativeMenuDraws":200,"callbackReturnZero":true,"dispatcherAdvances":true,"allocations":272,"frees":272,"allocationFailureDiagnosticStubbed":true,"fullQueueReturns":true,"commands":200,"bytesPerDraw":32,"maximumInstructions":1627,"glyphPixelsDecoded":5328,"OEMLookupPassthrough":true,"hardwareRasterization":"not simulated"}

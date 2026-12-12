@@ -5,5 +5,5 @@ Eight lens-status fixtures passed the native E081 ring-event classification
 64 shutter, assist and capture-state combinations passed
 VF-3 and rear S-AF+MF assist verified while holding S1, including incomplete display changes
 Original input queue preserved: armed MF and S-AF+MF S1 hide; unrelated keys unchanged
-Eligible MF normal/zoom 60 ms, OFF/S1 250 ms; pending/state-7 gates, D0, callback and callee registers preserved
+Eligible MF normal/zoom 33 ms, OFF/S1 250 ms; pending/state-7 gates, D0, callback and callee registers preserved
 S1 press/release/fresh-generation sequence passed for rear/VF3 and MF/S-AF+MF zoom
