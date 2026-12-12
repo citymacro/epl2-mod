@@ -1,0 +1,44 @@
+[
+  {
+    "block": 1,
+    "type": "OE",
+    "checksum_ok": true,
+    "unchanged_from_stock": false,
+    "sha256": "80569b62e2396ea4b6aa45aebd7f155fbbe88bed06be863fa7f20710ad70aff3"
+  },
+  {
+    "block": 2,
+    "type": "OE",
+    "checksum_ok": true,
+    "unchanged_from_stock": true,
+    "sha256": "2a1dc75a6086fd290b30e8a07d00cc56f8659de24ebe722f4b1edca5cf86ca59"
+  },
+  {
+    "block": 3,
+    "type": "OE",
+    "checksum_ok": true,
+    "unchanged_from_stock": true,
+    "sha256": "d7f5ddddd7917bce53859720088a2e4436d54ac3a4d7be773afb67b6093b1608"
+  },
+  {
+    "block": 4,
+    "type": "OE",
+    "checksum_ok": true,
+    "unchanged_from_stock": true,
+    "sha256": "b854a70e05359f383ae1781115d6284128c5c6a30b017520b723c175970bc621"
+  },
+  {
+    "block": 5,
+    "type": "OE",
+    "checksum_ok": true,
+    "unchanged_from_stock": true,
+    "sha256": "0a94fe99cd6c3b2206e57da07dfb7f5da672deb725987fca4d0371c177548adf"
+  },
+  {
+    "block": 6,
+    "type": "OM",
+    "checksum_ok": true,
+    "unchanged_from_stock": true,
+    "sha256": "57bfaf1835f2773dd5bb9e9b59d8fdf5eb5e93716937945200102ae662efceb3"
+  }
+]

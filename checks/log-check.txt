@@ -1,0 +1,4 @@
+Four real IMG entry observers preserve commands, stack and live registers; inactive observers leave state alone
+Hot sequence 4:3 -> 16:9 -> 1:1 -> 3:2 -> 4:3 keeps producer and completion advancing
+Three bank ranges: +80, +240, +145920, first/last aligned pixel, adjacent bank boundaries; odd and outside addresses rejected
+4 bounded samples, cadence 1; successive boot files, existing-name skip, lookup/write/allocation failures and cleanup passed (file service fixture)

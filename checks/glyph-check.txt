@@ -1,0 +1,2 @@
+Native menu canvas: label centred at stock y=16; both row/popup resources checked
+{"nativeMenuDraws":200,"callbackReturnZero":true,"dispatcherAdvances":true,"allocations":206,"frees":206,"allocationFailureDiagnosticStubbed":true,"fullQueueReturns":true,"commands":200,"bytesPerDraw":32,"maximumInstructions":1617,"glyphPixelsMatched":8600,"OEMLookupPassthrough":true,"hardwareRasterization":"not simulated"}
