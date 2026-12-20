@@ -5,14 +5,14 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
-from apply_patch import FINAL, IBIS_OFF, STAGES, STOCK
+from apply_patch import FINAL, A4, STAGES, STOCK
 
 ROOT = Path(__file__).resolve().parent
 RELEASE = 'v0.1.0-beta.3'
 VARIANTS = {
-    'A': ('ibis-off-OFFLINE-ONLY', IBIS_OFF, '禁用机身防抖 / IBIS disabled',
-          '仅限离线研究，请勿刷机。两组模拟均只保存了第一张，第二次单拍未完成。\n'
-          'OFFLINE RESEARCH ONLY. DO NOT FLASH. Both simulations stalled on the second shot.'),
+    'A': ('ibis-off-OFFLINE-ONLY', A4, '禁用机身防抖 / IBIS disabled',
+          '仅限离线研究，请勿刷机。A4 在五档间隔的十组模拟中均保存两张。未在真机验证。\n'
+          'OFFLINE RESEARCH ONLY. DO NOT FLASH. A4 saved two shots in all ten modeled trials. Untested on hardware.'),
     'B': ('stock-ibis', FINAL, '保留机身防抖 / Stock IBIS behavior',
           '常规峰值版，沿用机身原有防抖设置。输出与 Beta 2 相同，已装 Beta 2 无需重刷。\n'
           'Standard peaking build. Identical to Beta 2. No need to reflash an existing Beta 2 installation.'),
@@ -21,13 +21,15 @@ VARIANTS = {
 
 def package(out, edition):
     suffix, digest, label, warning = VARIANTS[edition]
-    name = f'epl2-mod-{RELEASE}-{edition}-peaking-{suffix}'
+    label_id = 'A4' if edition == 'A' else 'B'
+    name = f'epl2-mod-{label_id}-peaking-{suffix}'
+    ref = 'main' if edition == 'A' else RELEASE
     source = (ROOT / 'apply_patch.py').read_text(encoding='utf-8')
     if source.count('EDITION = None') != 1:
         raise ValueError('Edition marker missing or ambiguous')
     source = source.replace('EDITION = None', f'EDITION = {edition!r}')
-    filename = "EPL2-A.sim-image" if edition == "A" else "DCOLYMP/E0819999.BIN"
-    instructions = f"""Olympus PEN E-PL2 1.4 | {RELEASE} | {edition}
+    filename = "EPL2-A4.sim-image" if edition == "A" else "DCOLYMP/E0819999.BIN"
+    instructions = f"""Olympus PEN E-PL2 1.4 | {label_id}
 峰值对焦 / Focus peaking + {label}
 
 {warning}
@@ -47,7 +49,7 @@ unable to boot. No verified recovery method is available.
 3. Check {filename} against the output hash below. Never mix folders from A and B.
 4. Keep A on your computer. For B, read the full notes before copying to a card.
 
-https://github.com/citymacro/epl2-mod/blob/{RELEASE}/README.md
+https://github.com/citymacro/epl2-mod/blob/{ref}/README.md
 Input SHA-256   {STOCK}
 Output SHA-256  {digest}
 """

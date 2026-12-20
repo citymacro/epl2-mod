@@ -12,8 +12,10 @@ STOCK = 'dec239b7b882ae77ecaf1efe71f67223aaf9bfeba45671bfa4ca5bae4bc25470'
 BASE = '8b25c8e510e97d023d64cc1128d89d0febd1cd3a7256f61832a7f0aac87fa81c'
 FINAL = '492f6a9dc32238fac17b98e75a4293e2bbf276f69393ed44426f90cea30671c2'
 IBIS_OFF = '4c0a59eaae9dd6aac3bde267a8627d902d00ca82dd2fbe24a258710e83ef38fa'
+A4 = '2c0484339c788e2d36f2582ca92be8fb237f10f1b66b3fe3a7291318fcbc9cad'
 EDITION = None  # package_release.py pins each ZIP to A or B
 HERE = Path(__file__).resolve().parent
+LANES = (1, 3, 0, 2, 6, 4, 7, 5, 11, 10, 9, 8, 13, 14, 12, 15)
 STAGES = (
     ('base.xor.z', '89eede121ca6c52e605fbc27cc0c01c5e2111300138a007e9bee62270d061961', BASE),
     ('menu.xor.z', 'b36d46459fb3f244b42925aa00518234de94a2a6c27270809f8aaf4e5bfe4c8d', FINAL),
@@ -45,9 +47,8 @@ def disable_ibis(image):
     """Change the decoded E081 type byte and compensate the first OE checksum."""
     if sha256(image).hexdigest() != FINAL:
         raise ValueError('Expected the unmodified peaking build')
-    lanes = (1, 3, 0, 2, 6, 4, 7, 5, 11, 10, 9, 8, 13, 14, 12, 15)
     position = 0x1c1b9e
-    offset = 32 + (position & ~15) + lanes[position % 16]
+    offset = 32 + (position & ~15) + LANES[position % 16]
     size, = struct.unpack_from('<I', image, 12)
     if size != 9568192 or image[offset] != 0xfe:
         raise ValueError('Unexpected E081 main block or stabilization type')
@@ -60,6 +61,27 @@ def disable_ibis(image):
         raise ValueError('IBIS-off image checksum mismatch')
 
 
+def build_a4(image):
+    """Keep Beta 3's IBIS change but restore the OEM notification timer."""
+    disable_ibis(image)
+    pos = 0x6ee78568 - 0x6ed81420
+    old = bytes.fromhex('dcfa3d2200cbcbcbcb')
+    stock = bytes.fromhex('2dfa00fcdc587de76e')
+    delta = 0
+    for i, (before, after) in enumerate(zip(old, stock)):
+        k = pos + i
+        offset = 32 + (k & ~15) + LANES[k % 16]
+        if image[offset] != 255 - before:
+            raise ValueError('Unexpected notification timer hook')
+        image[offset] = 255 - after
+        delta += (before - after) << (8 * (k % 4))
+    checksum_at = 60 + struct.unpack_from('<I', image, 12)[0]
+    checksum, = struct.unpack_from('<I', image, checksum_at)
+    struct.pack_into('<I', image, checksum_at, (checksum + delta) & 0xffffffff)
+    if sha256(image).hexdigest() != A4:
+        raise ValueError('A4 image checksum mismatch')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stock', type=Path, nargs='?', default=HERE / 'OLY_E_081_1402_0000_0000.BIN')
@@ -68,15 +90,15 @@ def main():
     if EDITION is None:
         choice = parser.add_mutually_exclusive_group()
         choice.add_argument('--base-only', action='store_true', help='Produce the input for the source build')
-        choice.add_argument('--ibis-off', action='store_true', help='Offline research only. Second capture stalled in simulation')
+        choice.add_argument('--ibis-off', action='store_true', help='Offline research only. A4 has no hardware validation')
     elif EDITION not in ('A', 'B'):
         parser.error('Unknown edition')
     args = parser.parse_args()
     if args.base_only and not args.output:
         parser.error('Specify an explicit intermediate output with --base-only')
     if args.ibis_off:
-        print('A | 峰值对焦 + 禁用机身防抖 | Peaking + IBIS disabled | OFFLINE ONLY / 仅限离线，第二张拍摄未通过，请勿刷机')
-        print('DO NOT FLASH. Second capture stalled in simulation. No verified recovery.')
+        print('A4 | 峰值对焦 + 禁用机身防抖 | Peaking + IBIS disabled | OFFLINE ONLY / 仅限离线，未验证真机，请勿刷机')
+        print('DO NOT FLASH. A4 has no hardware validation. No verified recovery.')
     elif not args.base_only:
         print('B | 峰值对焦 + 保留机身防抖 | Peaking + stock IBIS behavior')
     try:
@@ -88,9 +110,9 @@ def main():
         for stage in STAGES[:1] if args.base_only else STAGES:
             apply_stage(image, *stage)
         if args.ibis_off:
-            disable_ibis(image)
+            build_a4(image)
         if args.output is None and args.ibis_off:
-            args.output = HERE / 'EPL2-A.sim-image'
+            args.output = HERE / 'EPL2-A4.sim-image'
         if args.output is None:
             folder = HERE / 'DCOLYMP'
             if folder.is_symlink():

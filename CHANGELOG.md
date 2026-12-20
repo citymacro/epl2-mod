@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## A4 · 2026-12-20 · 仅离线 / Offline only
+
+- A4 保留峰值和禁用防抖，恢复原厂 250 ms 状态通知间隔。五档间隔、两种故障模型均保存两张。尚无实机验证，请勿刷机。B 保持不变。
+- A4 restores the stock notification timer while retaining focus peaking and disabled IBIS. All ten two-shot simulations completed. Hardware testing is pending. Do not flash A4. B is unchanged.
+
+[测试与评审摘要 / Test and review summary](checks/a4.md)
+
 ## v0.1.0-beta.3 · 2026-12-19
 
 - **A** 在峰值对焦基础上禁用机身防抖。第二次模拟拍摄未完成。仅供离线研究，请勿刷机。首次从原厂安装仍依赖防抖副控通信，故障原因不明请勿刷写。

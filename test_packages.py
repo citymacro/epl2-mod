@@ -27,7 +27,7 @@ def verify(stock, work):
     check(sha256(stock.read_bytes()).hexdigest() == STOCK, 'unexpected stock file')
     for edition, (_, expected, _, _) in VARIANTS.items():
         package(work, edition)
-        archive, = work.glob(f'*-{edition}-peaking-*.zip')
+        archive, = work.glob(f'*-{edition}*-peaking-*.zip')
         with ZipFile(archive) as z:
             check(z.testzip() is None, 'archive CRC mismatch')
             check(not any(p.lower().endswith('.bin') for p in z.namelist()), 'BIN in release')
@@ -37,7 +37,7 @@ def verify(stock, work):
         original = folder / 'OLY_E_081_1402_0000_0000.BIN'
         dest = folder / 'DCOLYMP' / 'E0819999.BIN'
         if edition == 'A':
-            dest = folder / 'EPL2-A.sim-image'
+            dest = folder / 'EPL2-A4.sim-image'
         original.write_bytes(b'bad firmware')
         run(script, fail=True)
         shutil.copyfile(stock, original)
